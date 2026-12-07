@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>體驗大學「牲」活：ITC 5天生存戰</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Inter', 'Noto Sans TC', sans-serif;
+      --font-mono: 'Fira Code', 'Noto Sans TC', monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* 復古 C++ 主控台終端機風格 (Terminal Mode) */
+    body.terminal-mode {
+      font-family: var(--font-mono);
+      background-color: #090d0a !important;
+      color: #33ff66 !important;
+    }
+
+    body.terminal-mode .theme-card {
+      background-color: #0d140f !important;
+      border: 1px solid #228844 !important;
+      border-radius: 4px !important;
+      box-shadow: 0 0 15px rgba(51, 255, 102, 0.08) !important;
+    }
+
+    body.terminal-mode .theme-subcard {
+      background-color: #070b08 !important;
+      border: 1px solid #1a5c30 !important;
+      border-radius: 2px !important;
+    }
+
+    body.terminal-mode .theme-text-muted {
+      color: #20a848 !important;
+    }
+
+    body.terminal-mode .theme-text-main {
+      color: #4aff7b !important;
+    }
+
+    body.terminal-mode .theme-btn-primary {
+      background-color: #0f2918 !important;
+      border: 1px solid #33ff66 !important;
+      color: #33ff66 !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+    }
+    body.terminal-mode .theme-btn-primary:hover {
+      background-color: #33ff66 !important;
+      color: #050806 !important;
+    }
+
+    body.terminal-mode .theme-btn-secondary {
+      background-color: #0a120d !important;
+      border: 1px solid #228844 !important;
+      color: #2ecc5c !important;
+      border-radius: 2px !important;
+    }
+    body.terminal-mode .theme-btn-secondary:hover {
+      background-color: #163320 !important;
+      color: #4aff7b !important;
+    }
+
+    body.terminal-mode .progress-track {
+      background-color: #122418 !important;
+      border-radius: 0px !important;
+    }
+    body.terminal-mode .progress-fill {
+      background-color: #33ff66 !important;
+      border-radius: 0px !important;
+    }
+
+    /* 終端機掃描線微特效 */
+    body.terminal-mode::after {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.18) 50%);
+      background-size: 100% 4px;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* 數值浮動動畫 */
+    @keyframes floatUpFade {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-16px) scale(1.08);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-24px) scale(0.95);
+      }
+    }
+
+    .stat-delta-badge {
+      animation: floatUpFade 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 卡片進場動畫 */
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-slide-in {
+      animation: slideIn 0.28s ease-out forwards;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    body.terminal-mode ::-webkit-scrollbar-thumb {
+      background: #228844;
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- 頂部導覽與控制列 -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 border-b border-slate-200 theme-card transition-all">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- 標題區 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-base shadow-sm theme-btn-primary">
+          ITC
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight theme-text-main leading-tight">
+            體驗大學「牲」活：ITC 5天生存戰
+          </h1>
+          <p class="text-[11px] text-slate-500 theme-text-muted hidden sm:block">
+            資通系模擬器 · 盧宥均 / 洪阡惠 / 林彥榛 / 江家順
+          </p>
+        </div>
+      </div>
+
+      <!-- 工具列按鈕 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- 純路線測試模式開關 -->
+        <button id="btn-test-mode" onclick="toggleTestMode()" title="開啟後將關閉隨機事件，方便驗證企劃書純路線結局"
+          class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5 theme-btn-secondary">
+          <span id="test-mode-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="test-mode-label">隨機事件: 開</span>
+        </button>
+
+        <!-- 介面風格切換 -->
+        <button id="btn-theme-toggle" onclick="toggleTerminalMode()"
+          class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-slate-800 text-emerald-400 hover:bg-slate-700 transition flex items-center gap-1 theme-btn-secondary">
+          <span>&gt;_</span>
+          <span id="theme-toggle-label">C++ 終端機風</span>
+        </button>
+
+        <!-- 結局圖鑑 -->
+        <button onclick="openModal('modal-endings')"
+          class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition theme-btn-secondary">
+          🏆 圖鑑 (<span id="unlocked-count">0</span>/8)
+        </button>
+
+        <!-- 規則與數值表 -->
+        <button onclick="openModal('modal-rules')"
+          class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition theme-btn-secondary">
+          📖 數值與規則
+        </button>
+      </div>
+    </div>
+
+    <!-- 頂部固定：五大核心狀態數值儀表板 -->
+    <div class="border-t border-slate-200/80 bg-slate-50/90 theme-subcard">
+      <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3" id="stats-dashboard">
+          <!-- 體力 Energy -->
+          <div class="relative bg-white p-2 sm:p-2.5 rounded-xl border border-slate-200/90 shadow-xs theme-card">
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="flex items-center gap-1 text-rose-600 theme-text-main">⚡ 體力</span>
+              <span id="val-energy" class="font-mono text-sm">60/100</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden progress-track">
+              <div id="bar-energy" class="h-full bg-rose-500 transition-all duration-300 progress-fill" style="width: 60%"></div>
+            </div>
+            <div id="delta-energy" class="absolute -top-2 right-2 pointer-events-none"></div>
+          </div>
+
+          <!-- 學業準備度 Study -->
+          <div class="relative bg-white p-2 sm:p-2.5 rounded-xl border border-slate-200/90 shadow-xs theme-card">
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="flex items-center gap-1 text-blue-600 theme-text-main">📚 準備度</span>
+              <span id="val-study" class="font-mono text-sm">20/100</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden progress-track">
+              <div id="bar-study" class="h-full bg-blue-500 transition-all duration-300 progress-fill" style="width: 20%"></div>
+            </div>
+            <div id="delta-study" class="absolute -top-2 right-2 pointer-events-none"></div>
+          </div>
+
+          <!-- 心情 Mood -->
+          <div class="relative bg-white p-2 sm:p-2.5 rounded-xl border border-slate-200/90 shadow-xs theme-card">
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="flex items-center gap-1 text-amber-600 theme-text-main">😊 心情</span>
+              <span id="val-mood" class="font-mono text-sm">50/100</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden progress-track">
+              <div id="bar-mood" class="h-full bg-amber-500 transition-all duration-300 progress-fill" style="width: 50%"></div>
+            </div>
+            <div id="delta-mood" class="absolute -top-2 right-2 pointer-events-none"></div>
+          </div>
+
+          <!-- 金錢 Money -->
+          <div class="relative bg-white p-2 sm:p-2.5 rounded-xl border border-slate-200/90 shadow-xs theme-card">
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="flex items-center gap-1 text-emerald-600 theme-text-main">💰 金錢</span>
+              <span id="val-money" class="font-mono text-sm">1000 元</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden progress-track">
+              <div id="bar-money" class="h-full bg-emerald-500 transition-all duration-300 progress-fill" style="width: 100%"></div>
+            </div>
+            <div id="delta-money" class="absolute -top-2 right-2 pointer-events-none"></div>
+          </div>
+
+          <!-- 社交 Social -->
+          <div class="relative col-span-2 sm:col-span-1 bg-white p-2 sm:p-2.5 rounded-xl border border-slate-200/90 shadow-xs theme-card">
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="flex items-center gap-1 text-purple-600 theme-text-main">🤝 社交</span>
+              <span id="val-social" class="font-mono text-sm">30/100</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden progress-track">
+              <div id="bar-social" class="h-full bg-purple-500 transition-all duration-300 progress-fill" style="width: 30%"></div>
+            </div>
+            <div id="delta-social" class="absolute -top-2 right-2 pointer-events-none"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主遊戲舞台 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+
+    <!-- 左側／上方：主要事件互動區 (7 cols) -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- 當天進度與重點提示卡 -->
+      <div id="day-header-card" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs theme-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span id="badge-day" class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-indigo-600 text-white theme-btn-primary">
+              DAY 1 · 週一
+            </span>
+            <span id="badge-period" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 theme-subcard theme-text-muted">
+              早上時段
+            </span>
+          </div>
+          <span id="step-counter" class="text-xs font-mono font-semibold text-slate-500 theme-text-muted">
+            進度：1 / 11
+          </span>
+        </div>
+
+        <!-- 當日進度條 -->
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-2.5 progress-track">
+          <div id="day-progress-bar" class="h-full bg-indigo-500 transition-all duration-300 progress-fill" style="width: 9%"></div>
+        </div>
+
+        <p id="day-tip" class="text-xs sm:text-sm text-slate-600 bg-amber-50/80 border border-amber-200/80 text-amber-900 px-3 py-2 rounded-xl theme-subcard theme-text-muted">
+          💡 今日重點：餐費最多的一天（330 元），宵夜吃不吃是第一個省錢考驗。
+        </p>
+      </div>
+
+      <!-- 動態主互動視窗（開場畫面 / 行程決策 / 突發隨機事件 / 結局結算） -->
+      <div id="stage-container" class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm min-h-[340px] flex flex-col justify-between theme-card">
+        <!-- 由 JS 動態渲染內容 -->
+      </div>
+
+    </section>
+
+    <!-- 右側／下方：事件日誌與課表預覽 (5 cols) -->
+    <aside class="lg:col-span-5 flex flex-col gap-4">
+      <!-- 當日行程一覽 -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs theme-card">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 theme-text-main flex items-center gap-1.5">
+            📅 今日行程表
+          </h2>
+          <button onclick="restartConfirm()" class="text-xs text-slate-400 hover:text-rose-600 underline transition theme-text-muted">
+            重新開始本局
+          </button>
+        </div>
+        <div id="today-schedule-pills" class="flex flex-wrap gap-1.5">
+          <!-- 由 JS 動態生成當日節點標籤 -->
+        </div>
+      </div>
+
+      <!-- 即時事件日誌 / 歷程紀錄 -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col h-[320px] lg:h-[380px] theme-card">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 theme-text-main flex items-center gap-1.5">
+            📜 生存歷程日誌
+          </h2>
+          <span id="log-count" class="text-[11px] font-mono text-slate-400 theme-text-muted">0 筆紀錄</span>
+        </div>
+        <div id="event-log-list" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs sm:text-sm">
+          <!-- 日誌項目 -->
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- 彈窗 1：數值對照表與規則說明 -->
+  <div id="modal-rules" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col border border-slate-200 shadow-2xl theme-card overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 theme-text-main">📖 企劃書數值對照表與生存規則</h3>
+        <button onclick="closeModal('modal-rules')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600 theme-btn-secondary">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-6 text-xs sm:text-sm">
+        <!-- 核心規則 -->
+        <div>
+          <h4 class="font-bold text-indigo-600 mb-2 theme-text-main">一、核心機制與即時失敗判定</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-600 theme-text-muted">
+            <li>初始狀態：體力 60、準備度 20、心情 50、金錢 1000 元、社交 30。</li>
+            <li>每次變動後，體力/準備度/心情/社交限制在 <strong>0～100</strong>，金錢無上限（可小於 0）。</li>
+            <li><strong>隨時失敗條件</strong>（若同時歸零依體力 → 心情 → 金錢順序判定）：
+              <br>• 體力 &le; 0：<strong>Game Over 1「體力透支（爆肝倒下）」</strong>
+              <br>• 心情 &le; 0：<strong>Game Over 2「心態崩潰（連夜買站票回家）」</strong>
+              <br>• 金錢 &lt; 0：<strong>Game Over 3「月底吃土（錢包破產）」</strong>
+            </li>
+            <li>每天分「早、午、晚」三時段，每個時段結束有 <strong>15% 機率</strong>觸發隨機突發事件。</li>
+          </ul>
+        </div>
+
+        <!-- 選項數值對照表 -->
+        <div>
+          <h4 class="font-bold text-indigo-600 mb-2 theme-text-main">二、選項數值對照表</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl theme-subcard">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 theme-subcard">
+                  <th class="p-2.5 font-bold">活動 / 課程</th>
+                  <th class="p-2.5 font-bold text-emerald-700 theme-text-main">選「要」</th>
+                  <th class="p-2.5 font-bold text-rose-700 theme-text-muted">選「不要」</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr><td class="p-2 font-medium">一般課（英文/國文/企倫/通識）</td><td class="p-2">體力-5, 準備+2, 心情-3</td><td class="p-2">翹課：準備-3, 心情+5, 社交-3</td></tr>
+                <tr><td class="p-2 font-medium">專業課（程設/計概/網設）</td><td class="p-2">體力-5, 準備+4, 心情-3</td><td class="p-2">翹課：準備-5, 心情+5, 社交-3</td></tr>
+                <tr><td class="p-2 font-medium">微積分</td><td class="p-2">體力-5, 準備+4, 心情-5</td><td class="p-2">翹課：準備-5, 心情+5, 社交-3</td></tr>
+                <tr><td class="p-2 font-medium">體育</td><td class="p-2">體力-10, 心情+5, 社交+3</td><td class="p-2">翹課：準備-3, 心情+5, 社交-3</td></tr>
+                <tr><td class="p-2 font-medium">實務（分組討論）</td><td class="p-2">體力-5, 準備+2, 社交+5</td><td class="p-2">翹課：準備-3, 社交-5</td></tr>
+                <tr><td class="p-2 font-medium">早餐</td><td class="p-2">金錢-50, 體力+5</td><td class="p-2">體力-5</td></tr>
+                <tr><td class="p-2 font-medium">午餐 / 晚餐</td><td class="p-2">金錢-100, 體力+10, 心情+3</td><td class="p-2">體力-10, 心情-5</td></tr>
+                <tr><td class="p-2 font-medium">宵夜</td><td class="p-2">金錢-80, 體力+5, 心情+8</td><td class="p-2">無變化</td></tr>
+                <tr><td class="p-2 font-medium">空堂（週一）</td><td class="p-2">預習：準備+4</td><td class="p-2">滑手機：心情+5, 社交+2</td></tr>
+                <tr><td class="p-2 font-medium">打球（修球）</td><td class="p-2">體力-15, 心情+5, 社交+10</td><td class="p-2">無變化</td></tr>
+                <tr><td class="p-2 font-medium">練飛（早起練習）</td><td class="p-2">體力-20, 社交+8</td><td class="p-2">多睡一下：體力+10</td></tr>
+                <tr><td class="p-2 font-medium">社團</td><td class="p-2">體力-10, 心情+5, 社交+12</td><td class="p-2">無變化</td></tr>
+                <tr><td class="p-2 font-medium">期末複習</td><td class="p-2">體力-10, 準備+5, 心情-5</td><td class="p-2">心情+5</td></tr>
+                <tr><td class="p-2 font-medium">寫微積分作業</td><td class="p-2">體力-5, 準備+6, 心情-5</td><td class="p-2">無變化</td></tr>
+                <tr><td class="p-2 font-medium">刷證照題目</td><td class="p-2">體力-5, 準備+8, 心情-5</td><td class="p-2">無變化</td></tr>
+                <tr><td class="p-2 font-medium">圖書館</td><td class="p-2">體力-5, 準備+6, 社交+3</td><td class="p-2">無變化</td></tr>
+                <tr><td class="p-2 font-medium">游泳池</td><td class="p-2">金錢-100, 體力-10, 心情+10, 社交+5</td><td class="p-2">無變化</td></tr>
+                <tr><td class="p-2 font-medium">出去玩（週五）</td><td class="p-2">金錢-300, 體力-15, 心情+15, 社交+20</td><td class="p-2">無變化</td></tr>
+                <tr><td class="p-2 font-medium">起床（週三/週五）</td><td class="p-2">準時起床：無變化</td><td class="p-2">賴床：體力+10（跳過下一早行程）</td></tr>
+                <tr><td class="p-2 font-medium">睡覺</td><td class="p-2">睡覺：體力+25</td><td class="p-2">熬夜：體力-20, 準備+4, 心情-10</td></tr>
+                <tr><td class="p-2 font-medium">提早下課！（固定）</td><td class="p-2" colspan="2">固定觸發：體力+5, 心情+5</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 隨機事件與結局條件 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h4 class="font-bold text-indigo-600 mb-2 theme-text-main">三、隨機突發事件（時段結束 15%）</h4>
+            <ul class="space-y-1.5 text-xs text-slate-600 theme-text-muted">
+              <li>• <strong>遇到神人 (30%)</strong>：準備+8, 社交+5, 心情+5</li>
+              <li>• <strong>看到老師！(25%)</strong>：準備+3, 社交+3, 心情-10</li>
+              <li>• <strong>撿到錢！(15%)</strong>：金錢+200, 心情+10（每局限一次）</li>
+              <li>• <strong>手機摔壞 (15%)</strong>：金錢-150, 心情-10</li>
+              <li>• <strong>小感冒 (15%)</strong>：體力-15, 心情-5</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold text-indigo-600 mb-2 theme-text-main">四、週五結算結局判定順序</h4>
+            <ol class="list-decimal pl-4 space-y-1 text-xs text-slate-600 theme-text-muted">
+              <li><strong>結局 S+（隱藏）</strong>：準備&ge;85 且 社交&ge;75 且 金錢&ge;300</li>
+              <li><strong>結局 S</strong>：準備&ge;90</li>
+              <li><strong>結局 A+（隱藏）</strong>：社交&ge;85 且 準備&ge;60</li>
+              <li><strong>結局 A</strong>：準備&ge;60</li>
+              <li><strong>結局 B</strong>：準備&lt;60（其他情況）</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 flex justify-end">
+        <button onclick="closeModal('modal-rules')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold hover:bg-indigo-700 transition theme-btn-primary">
+          我瞭解了
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：多重結局圖鑑 -->
+  <div id="modal-endings" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col border border-slate-200 shadow-2xl theme-card overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-800 theme-text-main">🏆 ITC 5天生存戰 · 多重結局圖鑑</h3>
+          <p class="text-xs text-slate-500 theme-text-muted">已解鎖進度自動儲存於瀏覽器中</p>
+        </div>
+        <button onclick="closeModal('modal-endings')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600 theme-btn-secondary">✕</button>
+      </div>
+
+      <div id="endings-gallery-grid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- 由 JS 動態填充 8 種結局 -->
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 flex items-center justify-between">
+        <button onclick="resetAchievements()" class="text-xs text-rose-500 hover:underline">清除圖鑑紀錄</button>
+        <button onclick="closeModal('modal-endings')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold hover:bg-indigo-700 transition theme-btn-primary">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 確認重新開始小彈窗（取代 confirm） -->
+  <div id="modal-confirm-restart" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 border border-slate-200 shadow-xl theme-card">
+      <h4 class="text-base font-extrabold text-slate-800 mb-2 theme-text-main">確定要重新開始嗎？</h4>
+      <p class="text-xs sm:text-sm text-slate-600 mb-4 theme-text-muted">目前的五天生存進度將會重置，回到週一早上（已解鎖的結局圖鑑會保留）。</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-confirm-restart')" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-100 theme-btn-secondary">取消</button>
+        <button onclick="closeModal('modal-confirm-restart'); startNewGame();" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 theme-btn-primary">確定重來</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 《體驗大學「牲」活：ITC 5天生存戰》核心資料與遊戲引擎
+     * 嚴格遵循企劃書（修正版）之每日行程、數值變動、隨機事件與多重結局判定
+     * =========================================================================
+     */
+
+    // 1. 結局資料庫（共 8 種：3 種中途失敗 + 5 種週五結算）
+    const ENDINGS_DATA = {
+      GO1: {
+        id: 'GO1',
+        code: 'Game Over 1',
+        rank: 'FAIL',
+        title: '體力透支（爆肝倒下）',
+        condition: '體力 <= 0',
+        desc: '連續早起練飛與熬夜卻沒吃飯睡覺，直接體力不支昏睡在宿舍，被室友緊急送往保健室吊點滴。',
+        color: 'rose',
+        icon: '🚑'
+      },
+      GO2: {
+        id: 'GO2',
+        code: 'Game Over 2',
+        rank: 'FAIL',
+        title: '心態崩潰（連夜買站票回家）',
+        condition: '心情 <= 0',
+        desc: '被課業與生活壓力逼到極限，看著寫不完的程式碼與微積分，決定放棄治療直接收拾行李買站票回家放假。',
+        color: 'slate',
+        icon: '🚂'
+      },
+      GO3: {
+        id: 'GO3',
+        code: 'Game Over 3',
+        rank: 'FAIL',
+        title: '月底吃土（錢包破產）',
+        condition: '金錢 < 0',
+        desc: '三餐加宵夜、游泳池與出去玩毫無節制，打開網銀發現餘額見底，只能被迫回家吃自己。',
+        color: 'amber',
+        icon: '💸'
+      },
+      S_PLUS: {
+        id: 'S_PLUS',
+        code: '結局 S+（隱藏）',
+        rank: 'S+',
+        title: 'ITC 時間管理大師',
+        condition: '準備度 >= 85 且 社交 >= 75 且 金錢 >= 300',
+        desc: '課業全能、人脈超廣、存款還很充裕！你精準掌握了每一分體力與生活費的分配，堪稱資通系傳說級人物。',
+        color: 'fuchsia',
+        icon: '👑'
+      },
+      S: {
+        id: 'S',
+        code: '結局 S',
+        rank: 'S',
+        title: '全能大學霸',
+        condition: '準備度 >= 90',
+        desc: '微積分、程式設計與證照全數高分過關，卷王氣場全開，教授在期末考後直接邀請你當實驗室助教！',
+        color: 'indigo',
+        icon: '🎓'
+      },
+      A_PLUS: {
+        id: 'A_PLUS',
+        code: '結局 A+（隱藏）',
+        rank: 'A+',
+        title: '校園社交風雲人物',
+        condition: '社交 >= 85 且 準備度 >= 60',
+        desc: '打球、練飛與社團無役不與，雖然成績驚險過關，但從系館到操場全校都認識你，人脈就是你最大的武器！',
+        color: 'purple',
+        icon: '🌟'
+      },
+      A: {
+        id: 'A',
+        code: '結局 A',
+        rank: 'A',
+        title: '順利歐趴（All Pass）',
+        condition: '準備度 >= 60',
+        desc: '成功在讀書、社交與生活費之間取得平衡，沒有被當任何一科，安穩度過了充實的這學期。',
+        color: 'emerald',
+        icon: '✅'
+      },
+      B: {
+        id: 'B',
+        code: '結局 B',
+        rank: 'B',
+        title: '期末危機（準備重修）',
+        condition: '其他情況（準備度 < 60）',
+        desc: '這週玩得太開心、睡得太飽，打開期末考卷發現題目全都在對你微笑，只能默默祈禱明年學弟妹人好相處。',
+        color: 'orange',
+        icon: '📄'
+      }
+    };
+
+    // 2. 五天每日行程表（嚴格對照企劃書）
+    // period: 'morning' (早) | 'afternoon' (午) | 'evening' (晚)
+    // periodEnd: true 代表該節點結束後，觸發該時段的隨機事件判定 (15%)
+    const SCHEDULE = [
+      // ==================== 週一 ====================
+      {
+        day: 1,
+        dayName: '週一',
+        tip: '💡 今日重點：餐費最多的一天（330 元），宵夜吃不吃是第一個省錢考驗。',
+        nodes: [
+          {
+            id: 'mon_1', name: '英文？', period: 'morning', type: 'choice',
+            prompt: '週一早八【英文課】鐘聲響起，要準時進教室上課嗎？',
+            desc: '一般必修課程，認真聽講能累積基礎準備度，但早起有點消耗體力與心情。',
+            yesLabel: '要（乖乖上課）',
+            yesDesc: '認真做筆記，跟上老師進度。',
+            yes: { energy: -5, study: 2, mood: -3, money: 0, social: 0 },
+            noLabel: '不要（翹課補眠）',
+            noDesc: '直接翹課在宿舍耍廢，心情變好但進度落後且沒跟同學互動。',
+            no: { energy: 0, study: -3, mood: 5, money: 0, social: -3 }
+          },
+          {
+            id: 'mon_2', name: '早餐？', period: 'morning', type: 'choice',
+            prompt: '早八結束肚子有點餓，要去買份【早餐】嗎？',
+            desc: '一份蛋餅加飲料 50 元，吃飽才有體力應付接下來的課程。',
+            yesLabel: '要（花 50 元吃早餐）',
+            yesDesc: '補充能量，體力恢復。',
+            yes: { energy: 5, study: 0, mood: 0, money: -50, social: 0 },
+            noLabel: '不要（省錢不吃）',
+            noDesc: '省下 50 元，但空腹上課體力流失。',
+            no: { energy: -5, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'mon_3', name: '國文？', period: 'morning', type: 'choice', periodEnd: true,
+            prompt: '上午十點【國文課】要前往教室嗎？',
+            desc: '一般共同科目，點名很嚴格。',
+            yesLabel: '要（出席上課）',
+            yesDesc: '順利簽到並完成課堂小練習。',
+            yes: { energy: -5, study: 2, mood: -3, money: 0, social: 0 },
+            noLabel: '不要（翹課摸魚）',
+            noDesc: '偷偷溜走，心情愉快但扣了平時成績。',
+            no: { energy: 0, study: -3, mood: 5, money: 0, social: -3 }
+          },
+          {
+            id: 'mon_4', name: '午餐？', period: 'afternoon', type: 'choice',
+            prompt: '中午十二點下課人潮湧現，要去吃【午餐】嗎？',
+            desc: '學餐與周邊便當約 100 元，不吃午餐下午會餓到懷疑人生。',
+            yesLabel: '要（花 100 元吃午餐）',
+            yesDesc: '吃頓飽飯，體力與心情雙雙回升。',
+            yes: { energy: 10, study: 0, mood: 3, money: -100, social: 0 },
+            noLabel: '不要（餓肚子省錢）',
+            noDesc: '省了 100 元，但飢腸轆轆導致體力與心情大跌。',
+            no: { energy: -10, study: 0, mood: -5, money: 0, social: 0 }
+          },
+          {
+            id: 'mon_5', name: '空堂', period: 'afternoon', type: 'choice',
+            prompt: '下午第一節是【空堂】時間，你打算怎麼度過？',
+            desc: '難得的自由空檔，你可以選擇預習專業課，或是滑手機放鬆聊天。',
+            yesLabel: '選項 1：預習功課',
+            yesDesc: '趁空堂先看懂下午程式設計的語法，準備度提升。',
+            yes: { energy: 0, study: 4, mood: 0, money: 0, social: 0 },
+            noLabel: '選項 2：滑手機聊天',
+            noDesc: '跟同學打屁滑社群，心情放鬆且增進感情。',
+            no: { energy: 0, study: 0, mood: 5, money: 0, social: 2 }
+          },
+          {
+            id: 'mon_6', name: '程式設計？', period: 'afternoon', type: 'choice',
+            prompt: '資通系核心專業課【程式設計】開始了，要去上課嗎？',
+            desc: '專業主科！跟上實作進度對準備度幫助很大，翹課則會嚴重脫節。',
+            yesLabel: '要（上機寫 Code）',
+            yesDesc: '成功編譯出程式，準備度大幅增加！',
+            yes: { energy: -5, study: 4, mood: -3, money: 0, social: 0 },
+            noLabel: '不要（翹課逃避）',
+            noDesc: '迴圈與指標太可怕了，先逃再說。',
+            no: { energy: 0, study: -5, mood: 5, money: 0, social: -3 }
+          },
+          {
+            id: 'mon_7', name: '打球（修球）？', period: 'afternoon', type: 'choice', periodEnd: true,
+            prompt: '傍晚球場燈亮起，同學揪你去【打球（修球）】嗎？',
+            desc: '熱血運動雖然消耗不少體力，但能大幅累積社交與好心情。',
+            yesLabel: '要（上場流汗）',
+            yesDesc: '跟系隊球友切磋球技，社交值大漲！',
+            yes: { energy: -15, study: 0, mood: 5, money: 0, social: 10 },
+            noLabel: '不要（先回宿舍休息）',
+            noDesc: '保留體力，無數值變化。',
+            no: { energy: 0, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'mon_8', name: '晚餐？', period: 'evening', type: 'choice',
+            prompt: '晚上六點半，要去吃【晚餐】嗎？',
+            desc: '晚餐花費 100 元，維持夜晚作戰體力的關鍵。',
+            yesLabel: '要（花 100 元吃晚餐）',
+            yesDesc: '熱騰騰的晚餐治癒了一天的疲憊。',
+            yes: { energy: 10, study: 0, mood: 3, money: -100, social: 0 },
+            noLabel: '不要（跳過晚餐）',
+            noDesc: '肚子餓得咕咕叫，體力與心情下降。',
+            no: { energy: -10, study: 0, mood: -5, money: 0, social: 0 }
+          },
+          {
+            id: 'mon_9', name: '期末複習？', period: 'evening', type: 'choice',
+            prompt: '晚上八點，要打開書本進行【期末複習】嗎？',
+            desc: '提前準備期末考能穩步提升準備度，但讀書總是令人苦悶疲累。',
+            yesLabel: '要（認真複習）',
+            yesDesc: '整理今日課堂重點，準備度提升。',
+            yes: { energy: -10, study: 5, mood: -5, money: 0, social: 0 },
+            noLabel: '不要（放空休息）',
+            noDesc: '今晚不碰書本，心情獲得紓解。',
+            no: { energy: 0, study: 0, mood: 5, money: 0, social: 0 }
+          },
+          {
+            id: 'mon_10', name: '宵夜？', period: 'evening', type: 'choice',
+            prompt: '深夜十一點，室友問要不要一起點【宵夜】？',
+            desc: '鹽酥雞與手搖飲 80 元！吃下去心情超爽，但這是週一最考驗荷包的誘惑。',
+            yesLabel: '要（花 80 元吃宵夜）',
+            yesDesc: '罪惡又快樂的宵夜時光！心情大幅上升。',
+            yes: { energy: 5, study: 0, mood: 8, money: -80, social: 0 },
+            noLabel: '不要（忍住誘惑）',
+            noDesc: '守住荷包，無數值變化。',
+            no: { energy: 0, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'mon_11', name: '睡覺？', period: 'evening', type: 'choice', periodEnd: true,
+            prompt: '凌晨十二點半，要乖乖上床【睡覺】，還是【熬夜】爆肝？',
+            desc: '睡覺能大幅恢復 25 點體力；熬夜雖能多讀點書，但會重創體力與心情！',
+            yesLabel: '要（乖乖睡覺）',
+            yesDesc: '一覺到天亮，體力大幅恢復。',
+            yes: { energy: 25, study: 0, mood: 0, money: 0, social: 0 },
+            noLabel: '不要（熬夜硬讀）',
+            noDesc: '燃燒生命讀書，體力與心情雙雙暴跌！',
+            no: { energy: -20, study: 4, mood: -10, money: 0, social: 0 }
+          }
+        ]
+      },
+
+      // ==================== 週二 ====================
+      {
+        day: 2,
+        dayName: '週二',
+        tip: '💡 今日重點：體力消耗最大的一天；晚間社團與複習同時參加體力會吃緊。',
+        nodes: [
+          {
+            id: 'tue_1', name: '練飛？', period: 'morning', type: 'choice',
+            prompt: '週二清晨六點半，要去參加系上【練飛（早起練習）】嗎？',
+            desc: '早起晨練非常消耗體力（-20），但能與學長姐培養革命情感；多睡一下則能補體力。',
+            yesLabel: '要（早起練飛）',
+            yesDesc: '迎著晨光揮灑汗水，社交值提升，體力大減。',
+            yes: { energy: -20, study: 0, mood: 0, money: 0, social: 8 },
+            noLabel: '不要（多睡一下）',
+            noDesc: '在被窩裡多睡一小時，精神飽滿。',
+            no: { energy: 10, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'tue_2', name: '計概？', period: 'morning', type: 'choice', periodEnd: true,
+            prompt: '上午資通系必修【計算機概論】要進教室嗎？',
+            desc: '二進位、邏輯閘與硬體架構，專業核心課程。',
+            yesLabel: '要（專心聽講）',
+            yesDesc: '搞懂計算機運作原理，準備度 +4。',
+            yes: { energy: -5, study: 4, mood: -3, money: 0, social: 0 },
+            noLabel: '不要（翹課休息）',
+            noDesc: '翹掉計概，準備度與社交下降。',
+            no: { energy: 0, study: -5, mood: 5, money: 0, social: -3 }
+          },
+          {
+            id: 'tue_3', name: '提早下課！', period: 'afternoon', type: 'fixed',
+            prompt: '🎉 固定事件：【提早下課！】',
+            desc: '老師今天要去開系務會議，宣布提早下課放風！白賺一段悠閒時光，體力與心情同步恢復。',
+            yesLabel: '太爽啦！（確認繼續）',
+            yesDesc: '獲得體力 +5、心情 +5。',
+            yes: { energy: 5, study: 0, mood: 5, money: 0, social: 0 }
+          },
+          {
+            id: 'tue_4', name: '企業倫理？', period: 'afternoon', type: 'choice',
+            prompt: '下午【企業倫理】個案討論課，要去上課嗎？',
+            desc: '一般課程，討論職場道德與案例分析。',
+            yesLabel: '要（出席上課）',
+            yesDesc: '參與小組案例發表，準備度小幅上升。',
+            yes: { energy: -5, study: 2, mood: -3, money: 0, social: 0 },
+            noLabel: '不要（翹課摸魚）',
+            noDesc: '偷懶沒去上課，心情變好但準備度下降。',
+            no: { energy: 0, study: -3, mood: 5, money: 0, social: -3 }
+          },
+          {
+            id: 'tue_5', name: '體育？', period: 'afternoon', type: 'choice',
+            prompt: '下午三點【體育課】要換裝去操場集合嗎？',
+            desc: '運動流汗能提升心情與社交，雖然有點累但不會扣準備度。',
+            yesLabel: '要（參加體育課）',
+            yesDesc: '活動筋骨超舒暢，心情與社交雙雙提升！',
+            yes: { energy: -10, study: 0, mood: 5, money: 0, social: 3 },
+            noLabel: '不要（翹體育課）',
+            noDesc: '翹課被記曠課，準備度與社交下降。',
+            no: { energy: 0, study: -3, mood: 5, money: 0, social: -3 }
+          },
+          {
+            id: 'tue_6', name: '打球？', period: 'afternoon', type: 'choice', periodEnd: true,
+            prompt: '體育課剛結束，球友問要不要留下來繼續【打球】？',
+            desc: '連續運動體力負荷不小，請留意剩餘體力值！',
+            yesLabel: '要（繼續熱血打球）',
+            yesDesc: '打到天黑才收工，社交值大幅增加。',
+            yes: { energy: -15, study: 0, mood: 5, money: 0, social: 10 },
+            noLabel: '不要（見好就收）',
+            noDesc: '保留體力應付晚上行程。',
+            no: { energy: 0, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'tue_7', name: '晚餐？', period: 'evening', type: 'choice',
+            prompt: '經歷了高強度的一天，要去吃【晚餐】補充體力嗎？',
+            desc: '花費 100 元，今天體力消耗極大，建議評估體力狀況。',
+            yesLabel: '要（花 100 元吃晚餐）',
+            yesDesc: '大口吃飯補血，體力 +10、心情 +3。',
+            yes: { energy: 10, study: 0, mood: 3, money: -100, social: 0 },
+            noLabel: '不要（不吃晚餐）',
+            noDesc: '體力再減 10，小心爆肝危機！',
+            no: { energy: -10, study: 0, mood: -5, money: 0, social: 0 }
+          },
+          {
+            id: 'tue_8', name: '社團？', period: 'evening', type: 'choice',
+            prompt: '晚上七點【社團活動】時間到了，要去參加社課嗎？',
+            desc: '社團是累積社交值（+12）的最佳管道，但需要消耗 10 點體力。',
+            yesLabel: '要（參加社團活動）',
+            yesDesc: '認識許多跨系新朋友，社交值大幅躍升！',
+            yes: { energy: -10, study: 0, mood: 5, money: 0, social: 12 },
+            noLabel: '不要（請假休息）',
+            noDesc: '今天太累了，跳過社團活動。',
+            no: { energy: 0, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'tue_9', name: '期末複習？', period: 'evening', type: 'choice',
+            prompt: '晚上九點半，還要再進行【期末複習】嗎？',
+            desc: '社團與複習同時參加會讓體力非常吃緊，請謹慎抉擇。',
+            yesLabel: '要（硬撐複習）',
+            yesDesc: '把計概與程設講義再看一遍，準備度 +5。',
+            yes: { energy: -10, study: 5, mood: -5, money: 0, social: 0 },
+            noLabel: '不要（放鬆一下）',
+            noDesc: '放過自己一晚，心情 +5。',
+            no: { energy: 0, study: 0, mood: 5, money: 0, social: 0 }
+          },
+          {
+            id: 'tue_10', name: '睡覺？', period: 'evening', type: 'choice', periodEnd: true,
+            prompt: '週二夜晚結束，要準時【睡覺】回血，還是【熬夜】？',
+            desc: '體力消耗最大的一天終於結束，睡覺可恢復 25 點體力。',
+            yesLabel: '要（躺平睡覺）',
+            yesDesc: '深度睡眠恢復體力 +25。',
+            yes: { energy: 25, study: 0, mood: 0, money: 0, social: 0 },
+            noLabel: '不要（熬夜爆肝）',
+            noDesc: '體力 -20、心情 -10，換取準備度 +4。',
+            no: { energy: -20, study: 4, mood: -10, money: 0, social: 0 }
+          }
+        ]
+      },
+
+      // ==================== 週三 ====================
+      {
+        day: 3,
+        dayName: '週三',
+        tip: '💡 今日重點：賴床會跳過微積分作業；晚間游泳池要花 100 元。',
+        nodes: [
+          {
+            id: 'wed_1', name: '起床？', period: 'morning', type: 'choice',
+            prompt: '週三早上鬧鐘大響，要【準時起床】還是繼續【賴床】？',
+            desc: '⚠️ 注意：選擇賴床可恢復 10 點體力，但會直接錯過下一個早上行程「寫微積分作業」！',
+            yesLabel: '要（準時起床）',
+            yesDesc: '精神抖擻爬下床，準備開始早上的任務。',
+            yes: { energy: 0, study: 0, mood: 0, money: 0, social: 0 },
+            noLabel: '不要（賴床睡回籠覺）',
+            noDesc: '體力 +10，但睡過頭直接跳過早上的寫微積分作業！',
+            no: { energy: 10, study: 0, mood: 0, money: 0, social: 0 },
+            skipNextOnNo: true
+          },
+          {
+            id: 'wed_2', name: '寫微積分作業？', period: 'morning', type: 'choice', periodEnd: true,
+            prompt: '早上空檔，要趕緊把下午要交的【微積分作業】寫完嗎？',
+            desc: '微積分作業計算量龐大，寫完能提升 6 點準備度，但十分燒腦。',
+            yesLabel: '要（埋頭算微積分）',
+            yesDesc: '極限、微分與積分全部解開，準備度 +6！',
+            yes: { energy: -5, study: 6, mood: -5, money: 0, social: 0 },
+            noLabel: '不要（擺爛不寫）',
+            noDesc: '先放著不管，無數值變化。',
+            no: { energy: 0, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'wed_3', name: '午餐？', period: 'afternoon', type: 'choice',
+            prompt: '中午時分，要去吃【午餐】嗎？',
+            desc: '花費 100 元，下午還有硬仗「微積分」與「實務」要打。',
+            yesLabel: '要（花 100 元吃午餐）',
+            yesDesc: '吃飽喝足，體力 +10、心情 +3。',
+            yes: { energy: 10, study: 0, mood: 3, money: -100, social: 0 },
+            noLabel: '不要（省錢跳過）',
+            noDesc: '體力 -10、心情 -5。',
+            no: { energy: -10, study: 0, mood: -5, money: 0, social: 0 }
+          },
+          {
+            id: 'wed_4', name: '微積分？', period: 'afternoon', type: 'choice',
+            prompt: '大魔王【微積分】正課開始了，要去教室聽課嗎？',
+            desc: '上課心情扣得比一般課多（-5），但準備度 +4；翹課則會重傷準備度。',
+            yesLabel: '要（硬著頭皮上課）',
+            yesDesc: '努力跟上教授板書速度，準備度 +4。',
+            yes: { energy: -5, study: 4, mood: -5, money: 0, social: 0 },
+            noLabel: '不要（翹課逃離微積分）',
+            noDesc: '心情 +5，但微積分進度直接斷層。',
+            no: { energy: 0, study: -5, mood: 5, money: 0, social: -3 }
+          },
+          {
+            id: 'wed_5', name: '實務（分組討論）？', period: 'afternoon', type: 'choice', periodEnd: true,
+            prompt: '下午【實務（分組討論）】專題時間，要去跟組員開會嗎？',
+            desc: '出席能同時提升準備度（+2）與社交（+5）；放生組員則會被全組討厭（社交 -5）！',
+            yesLabel: '要（參與分組討論）',
+            yesDesc: '與組員分工合作順利推進專題，社交 +5。',
+            yes: { energy: -5, study: 2, mood: 0, money: 0, social: 5 },
+            noLabel: '不要（放生組員翹課）',
+            noDesc: '變成傳說中的雷隊友，準備度 -3、社交 -5！',
+            no: { energy: 0, study: -3, mood: 0, money: 0, social: -5 }
+          },
+          {
+            id: 'wed_6', name: '晚餐？', period: 'evening', type: 'choice',
+            prompt: '週三傍晚，要去吃【晚餐】嗎？',
+            desc: '花費 100 元，補充晚上活動所需的能量。',
+            yesLabel: '要（花 100 元吃晚餐）',
+            yesDesc: '補充能量，體力 +10、心情 +3。',
+            yes: { energy: 10, study: 0, mood: 3, money: -100, social: 0 },
+            noLabel: '不要（省錢不吃）',
+            noDesc: '飢餓感襲來，體力 -10、心情 -5。',
+            no: { energy: -10, study: 0, mood: -5, money: 0, social: 0 }
+          },
+          {
+            id: 'wed_7', name: '社團？', period: 'evening', type: 'choice',
+            prompt: '週三晚間【社團】練習與聚會，要去參加嗎？',
+            desc: '社交 +12、心情 +5，消耗 10 點體力。',
+            yesLabel: '要（參加社團）',
+            yesDesc: '和社團夥伴打成一片，社交大幅提升！',
+            yes: { energy: -10, study: 0, mood: 5, money: 0, social: 12 },
+            noLabel: '不要（先不參加）',
+            noDesc: '無數值變化。',
+            no: { energy: 0, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'wed_8', name: '期末複習？', period: 'evening', type: 'choice',
+            prompt: '晚上九點，要坐下來進行【期末複習】嗎？',
+            desc: '準備度 +5，但消耗體力 10、心情 -5。',
+            yesLabel: '要（認真複習）',
+            yesDesc: '複習今日所學，準備度穩健上升。',
+            yes: { energy: -10, study: 5, mood: -5, money: 0, social: 0 },
+            noLabel: '不要（休息放鬆）',
+            noDesc: '放鬆心情 +5。',
+            no: { energy: 0, study: 0, mood: 5, money: 0, social: 0 }
+          },
+          {
+            id: 'wed_9', name: '游泳池？', period: 'evening', type: 'choice',
+            prompt: '晚上十點，朋友約去學校【游泳池】夜泳放鬆，要去嗎？',
+            desc: '入場費 100 元，能大幅改善心情（+10）與社交（+5），但消耗 10 點體力。',
+            yesLabel: '要（花 100 元去游泳）',
+            yesDesc: '在泳池裡徹底釋放壓力，心情 +10、社交 +5！',
+            yes: { energy: -10, study: 0, mood: 10, money: -100, social: 5 },
+            noLabel: '不要（省下 100 元）',
+            noDesc: '留在宿舍不花錢，無數值變化。',
+            no: { energy: 0, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'wed_10', name: '睡覺？', period: 'evening', type: 'choice', periodEnd: true,
+            prompt: '週三過了一半，今晚要乖乖【睡覺】還是【熬夜】？',
+            desc: '睡覺恢復 25 體力；熬夜則會扣 20 體力與 10 心情。',
+            yesLabel: '要（準時睡覺）',
+            yesDesc: '安穩入睡，體力 +25。',
+            yes: { energy: 25, study: 0, mood: 0, money: 0, social: 0 },
+            noLabel: '不要（熬夜讀書）',
+            noDesc: '挑燈夜戰，體力 -20、心情 -10、準備度 +4。',
+            no: { energy: -20, study: 4, mood: -10, money: 0, social: 0 }
+          }
+        ]
+      },
+
+      // ==================== 週四 ====================
+      {
+        day: 4,
+        dayName: '週四',
+        tip: '💡 今日重點：練飛與打球持續累積社交，三餐考驗生活費。',
+        nodes: [
+          {
+            id: 'thu_1', name: '練飛？', period: 'morning', type: 'choice',
+            prompt: '週四清晨，又要早起去參加【練飛（早起練習）】嗎？',
+            desc: '早起練飛體力 -20、社交 +8；多睡一下體力 +10。',
+            yesLabel: '要（早起練飛）',
+            yesDesc: '展現毅力準時到場，社交值再 +8！',
+            yes: { energy: -20, study: 0, mood: 0, money: 0, social: 8 },
+            noLabel: '不要（多睡一下）',
+            noDesc: '賴在床上補眠，體力 +10。',
+            no: { energy: 10, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'thu_2', name: '早餐？', period: 'morning', type: 'choice',
+            prompt: '早上八點半，要去買【早餐】吃嗎？',
+            desc: '花費 50 元，補充早晨活力。',
+            yesLabel: '要（花 50 元吃早餐）',
+            yesDesc: '補充能量，體力 +5。',
+            yes: { energy: 5, study: 0, mood: 0, money: -50, social: 0 },
+            noLabel: '不要（不吃早餐）',
+            noDesc: '空腹上課，體力 -5。',
+            no: { energy: -5, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'thu_3', name: '網頁設計？', period: 'morning', type: 'choice', periodEnd: true,
+            prompt: '上午資通系專業課【網頁設計】開始了，要去上課嗎？',
+            desc: 'HTML、CSS 與前端互動設計，專業課程準備度 +4！',
+            yesLabel: '要（認真寫網頁）',
+            yesDesc: '做出漂亮的響應式版面，準備度 +4。',
+            yes: { energy: -5, study: 4, mood: -3, money: 0, social: 0 },
+            noLabel: '不要（翹課休息）',
+            noDesc: '翹掉網頁設計，準備度 -5、社交 -3。',
+            no: { energy: 0, study: -5, mood: 5, money: 0, social: -3 }
+          },
+          {
+            id: 'thu_4', name: '午餐？', period: 'afternoon', type: 'choice',
+            prompt: '週四中午，要去吃【午餐】嗎？',
+            desc: '花費 100 元，記得留意週五出去玩可能需要預留 300 元喔！',
+            yesLabel: '要（花 100 元吃午餐）',
+            yesDesc: '體力 +10、心情 +3。',
+            yes: { energy: 10, study: 0, mood: 3, money: -100, social: 0 },
+            noLabel: '不要（省錢跳過）',
+            noDesc: '體力 -10、心情 -5。',
+            no: { energy: -10, study: 0, mood: -5, money: 0, social: 0 }
+          },
+          {
+            id: 'thu_5', name: '通識？', period: 'afternoon', type: 'choice',
+            prompt: '下午【通識課程】時間，要去聽講座嗎？',
+            desc: '一般通識課，出席準備度 +2。',
+            yesLabel: '要（出席通識課）',
+            yesDesc: '聽完一場有趣的通識講座，準備度 +2。',
+            yes: { energy: -5, study: 2, mood: -3, money: 0, social: 0 },
+            noLabel: '不要（翹課摸魚）',
+            noDesc: '準備度 -3、心情 +5、社交 -3。',
+            no: { energy: 0, study: -3, mood: 5, money: 0, social: -3 }
+          },
+          {
+            id: 'thu_6', name: '打球（修球）？', period: 'afternoon', type: 'choice', periodEnd: true,
+            prompt: '週四傍晚，球友再度召集【打球（修球）】，要去嗎？',
+            desc: '體力 -15、心情 +5、社交 +10。',
+            yesLabel: '要（上場打球）',
+            yesDesc: '默契越來越好，社交值再 +10！',
+            yes: { energy: -15, study: 0, mood: 5, money: 0, social: 10 },
+            noLabel: '不要（休息不打）',
+            noDesc: '無數值變化。',
+            no: { energy: 0, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'thu_7', name: '晚餐？', period: 'evening', type: 'choice',
+            prompt: '週四晚上，要去吃【晚餐】嗎？',
+            desc: '花費 100 元，距離週五決戰日只剩最後一晚！',
+            yesLabel: '要（花 100 元吃晚餐）',
+            yesDesc: '體力 +10、心情 +3。',
+            yes: { energy: 10, study: 0, mood: 3, money: -100, social: 0 },
+            noLabel: '不要（不吃晚餐）',
+            noDesc: '體力 -10、心情 -5。',
+            no: { energy: -10, study: 0, mood: -5, money: 0, social: 0 }
+          },
+          {
+            id: 'thu_8', name: '期末複習？', period: 'evening', type: 'choice',
+            prompt: '週四晚間，要把握時間進行【期末複習】嗎？',
+            desc: '準備度 +5、體力 -10、心情 -5。',
+            yesLabel: '要（衝刺複習）',
+            yesDesc: '把網頁設計與通識筆記整理完畢，準備度 +5。',
+            yes: { energy: -10, study: 5, mood: -5, money: 0, social: 0 },
+            noLabel: '不要（放鬆休息）',
+            noDesc: '心情 +5。',
+            no: { energy: 0, study: 0, mood: 5, money: 0, social: 0 }
+          },
+          {
+            id: 'thu_9', name: '睡覺？', period: 'evening', type: 'choice', periodEnd: true,
+            prompt: '明天就是週五決戰日了，今晚要準時【睡覺】還是【熬夜】？',
+            desc: '睡覺恢復 25 點體力；熬夜則會消耗 20 點體力。',
+            yesLabel: '要（早點睡覺）',
+            yesDesc: '養精蓄銳迎接週五，體力 +25。',
+            yes: { energy: 25, study: 0, mood: 0, money: 0, social: 0 },
+            noLabel: '不要（熬夜讀書）',
+            noDesc: '體力 -20、心情 -10、準備度 +4。',
+            no: { energy: -20, study: 4, mood: -10, money: 0, social: 0 }
+          }
+        ]
+      },
+
+      // ==================== 週五 ====================
+      {
+        day: 5,
+        dayName: '週五',
+        tip: '💡 今日重點：決戰日！出去玩需 300 元，前四天有存下來才能放心衝！',
+        nodes: [
+          {
+            id: 'fri_1', name: '起床？', period: 'morning', type: 'choice',
+            prompt: '週五早上來了！要【準時起床】還是【賴床】？',
+            desc: '⚠️ 注意：賴床可恢復 10 點體力，但會跳過下一個早上行程「刷證照題目」（準備度 +8 的大補丸）！',
+            yesLabel: '要（準時起床）',
+            yesDesc: '迎向週五最後衝刺！',
+            yes: { energy: 0, study: 0, mood: 0, money: 0, social: 0 },
+            noLabel: '不要（賴床補眠）',
+            noDesc: '體力 +10，直接跳過早上的證照題目練習！',
+            no: { energy: 10, study: 0, mood: 0, money: 0, social: 0 },
+            skipNextOnNo: true
+          },
+          {
+            id: 'fri_2', name: '證照題目？', period: 'morning', type: 'choice', periodEnd: true,
+            prompt: '早上空檔，要打開題庫【刷證照題目】嗎？',
+            desc: '單次提升高達 8 點準備度的黃金機會！消耗 5 體力與 5 心情。',
+            yesLabel: '要（狂刷證照題庫）',
+            yesDesc: '題庫刷好刷滿，準備度暴增 +8！',
+            yes: { energy: -5, study: 8, mood: -5, money: 0, social: 0 },
+            noLabel: '不要（放棄刷題）',
+            noDesc: '無數值變化。',
+            no: { energy: 0, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'fri_3', name: '圖書館？', period: 'afternoon', type: 'choice',
+            prompt: '週五下午，要去【圖書館】跟同學一起自習嗎？',
+            desc: '既能提升準備度（+6），又能跟一起讀書的朋友交流（社交 +3）！',
+            yesLabel: '要（前往圖書館）',
+            yesDesc: '冷氣超涼讀書效率極高，準備度 +6、社交 +3！',
+            yes: { energy: -5, study: 6, mood: 0, money: 0, social: 3 },
+            noLabel: '不要（不去圖書館）',
+            noDesc: '無數值變化。',
+            no: { energy: 0, study: 0, mood: 0, money: 0, social: 0 }
+          },
+          {
+            id: 'fri_4', name: '期末複習？', period: 'afternoon', type: 'choice', periodEnd: true,
+            prompt: '傍晚時分，要進行考前最後一次【期末複習】嗎？',
+            desc: '準備度 +5、體力 -10、心情 -5。',
+            yesLabel: '要（最後衝刺複習）',
+            yesDesc: '將所有重點融會貫通，準備度 +5！',
+            yes: { energy: -10, study: 5, mood: -5, money: 0, social: 0 },
+            noLabel: '不要（準備迎接週末）',
+            noDesc: '心情 +5。',
+            no: { energy: 0, study: 0, mood: 5, money: 0, social: 0 }
+          },
+          {
+            id: 'fri_5', name: '出去玩？', period: 'evening', type: 'choice', periodEnd: true,
+            prompt: '週五夜晚終於到來！同學揪團【出去玩】慶祝週末，要參加嗎？',
+            desc: '⚠️ 需要花費 300 元與 15 點體力！若金錢不足 300 或體力不足 15，將會直接觸發破產或爆肝失敗！',
+            yesLabel: '要（花 300 元出去玩！）',
+            yesDesc: '夜衝吃大餐唱歌，心情 +15、社交 +20！',
+            yes: { energy: -15, study: 0, mood: 15, money: -300, social: 20 },
+            noLabel: '不要（乖乖待在宿舍）',
+            noDesc: '守住存款與體力，迎接最終結算。',
+            no: { energy: 0, study: 0, mood: 0, money: 0, social: 0 }
+          }
+        ]
+      }
+    ];
+
+    // 3. 隨機突發事件池（權重總和 100%）
+    const RANDOM_EVENTS_POOL = [
+      {
+        id: 'meet_master',
+        name: '遇到神人',
+        weight: 30,
+        icon: '🧙‍♂️',
+        desc: '趕作業或複習時遇到系上學霸指點迷津，彼此交流心得，功力大增！',
+        effect: { energy: 0, study: 8, mood: 5, money: 0, social: 5 }
+      },
+      {
+        id: 'see_teacher',
+        name: '看到老師！',
+        weight: 25,
+        icon: '👨‍🏫',
+        desc: '準備摸魚時在走廊迎面撞見授課老師，嚇出一身冷汗趕緊微笑打招呼！',
+        effect: { energy: 0, study: 3, mood: -10, money: 0, social: 3 }
+      },
+      {
+        id: 'find_money',
+        name: '撿到錢！',
+        weight: 15,
+        icon: '🧧',
+        uniquePerRun: true, // 每局最多一次
+        desc: '走在路上意外撿到零用錢（而且對發票還中獎），生活費危機暫時解除！',
+        effect: { energy: 0, study: 0, mood: 10, money: 200, social: 0 }
+      },
+      {
+        id: 'phone_broken',
+        name: '手機摔壞',
+        weight: 15,
+        icon: '📱',
+        desc: '趕路時手滑把手機摔到地上，螢幕裂成蜘蛛網，只好含淚花錢送修。',
+        effect: { energy: 0, study: 0, mood: -10, money: -150, social: 0 }
+      },
+      {
+        id: 'catch_cold',
+        name: '小感冒',
+        weight: 15,
+        icon: '🤧',
+        desc: '日夜溫差大不小心換季著涼，整天鼻塞頭暈、昏昏沉沉。',
+        effect: { energy: -15, study: 0, mood: -5, money: 0, social: 0 }
+      }
+    ];
+
+    // 4. 全域遊戲狀態
+    let gameState = {
+      phase: 'intro', // 'intro' | 'playing' | 'random_event' | 'ending'
+      dayIndex: 0,    // 0 ~ 4 (週一 ~ 週五)
+      nodeIndex: 0,   // 當天節點索引
+      skippedNodes: [], // 記錄被跳過的節點 id
+      player: {
+        energy: 60,
+        study: 20,
+        mood: 50,
+        money: 1000,
+        social: 30
+      },
+      foundMoneyUsed: false, // 撿到錢每局最多一次
+      pendingRandomEvent: null,
+      endingResult: null,
+      logs: []
+    };
+
+    // 系統設定
+    let settings = {
+      terminalMode: false,
+      disableRandomEvents: false
+    };
+
+    // 已解鎖結局（localStorage）
+    const STORAGE_KEY = 'itc_survival_unlocked_endings_v1';
+    let unlockedEndings = [];
+
+    function loadUnlockedEndings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          unlockedEndings = JSON.parse(raw);
+        }
+      } catch (e) {
+        unlockedEndings = [];
+      }
+      updateUnlockedBadge();
+    }
+
+    function unlockEnding(endingId) {
+      if (!unlockedEndings.includes(endingId)) {
+        unlockedEndings.push(endingId);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(unlockedEndings));
+        } catch (e) {}
+        updateUnlockedBadge();
+      }
+    }
+
+    function updateUnlockedBadge() {
+      document.getElementById('unlocked-count').textContent = unlockedEndings.length;
+    }
+
+    function resetAchievements() {
+      unlockedEndings = [];
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      updateUnlockedBadge();
+      renderEndingsGallery();
+    }
+
+    // 5. 核心邏輯函式（對應企劃書函式清單）
+
+    /**
+     * clampStats(player)
+     * 將體力、準備度、心情、社交限制在 0~100（金錢不設上限，可 < 0 觸發破產）
+     */
+    function clampStats(p) {
+      p.energy = Math.max(0, Math.min(100, p.energy));
+      p.study  = Math.max(0, Math.min(100, p.study));
+      p.mood   = Math.max(0, Math.min(100, p.mood));
+      p.social = Math.max(0, Math.min(100, p.social));
+    }
+
+    /**
+     * applyEffect(player, effect)
+     * 套用一筆數值變化，觸發 UI 動畫，並呼叫 clampStats
+     */
+    function applyEffect(effect) {
+      const p = gameState.player;
+      p.energy += (effect.energy || 0);
+      p.study  += (effect.study || 0);
+      p.mood   += (effect.mood || 0);
+      p.money  += (effect.money || 0);
+      p.social += (effect.social || 0);
+
+      clampStats(p);
+      updateDashboardUI(effect);
+    }
+
+    /**
+     * checkGameOver(player)
+     * 依序檢查三種失敗條件（同一次變動讓兩項同時歸零時，依體力、心情、金錢順序取第一個）
+     */
+    function checkGameOver() {
+      const p = gameState.player;
+      if (p.energy <= 0) return ENDINGS_DATA.GO1;
+      if (p.mood <= 0)   return ENDINGS_DATA.GO2;
+      if (p.money < 0)   return ENDINGS_DATA.GO3;
+      return null;
+    }
+
+    /**
+     * judgeEnding(player)
+     * 週五結算，由上往下依序判定 5 種結局
+     */
+    function judgeEnding() {
+      const p = gameState.player;
+      if (p.study >= 85 && p.social >= 75 && p.money >= 300) {
+        return ENDINGS_DATA.S_PLUS;
+      }
+      if (p.study >= 90) {
+        return ENDINGS_DATA.S;
+      }
+      if (p.social >= 85 && p.study >= 60) {
+        return ENDINGS_DATA.A_PLUS;
+      }
+      if (p.study >= 60) {
+        return ENDINGS_DATA.A;
+      }
+      return ENDINGS_DATA.B;
+    }
+
+    /**
+     * randomEvent()
+     * 每時段結束 15% 機率依權重抽出事件；若「撿到錢！」已觸發過則重新抽取
+     */
+    function rollRandomEvent() {
+      if (settings.disableRandomEvents) return null;
+      // 15% 機率觸發
+      if (Math.random() >= 0.15) return null;
+
+      while (true) {
+        const roll = Math.random() * 100;
+        let acc = 0;
+        let chosen = RANDOM_EVENTS_POOL[0];
+        for (const ev of RANDOM_EVENTS_POOL) {
+          acc += ev.weight;
+          if (roll < acc) {
+            chosen = ev;
+            break;
+          }
+        }
+        // 每局最多一次撿到錢
+        if (chosen.uniquePerRun && gameState.foundMoneyUsed) {
+          continue;
+        }
+        if (chosen.uniquePerRun) {
+          gameState.foundMoneyUsed = true;
+        }
+        return chosen;
+      }
+    }
+
+    // 格式化單筆數值變動字串
+    function formatEffectTags(eff) {
+      const items = [];
+      if (eff.energy) items.push(`體力 ${eff.energy > 0 ? '+' + eff.energy : eff.energy}`);
+      if (eff.study)  items.push(`準備度 ${eff.study > 0 ? '+' + eff.study : eff.study}`);
+      if (eff.mood)   items.push(`心情 ${eff.mood > 0 ? '+' + eff.mood : eff.mood}`);
+      if (eff.money)  items.push(`金錢 ${eff.money > 0 ? '+' + eff.money : eff.money}`);
+      if (eff.social) items.push(`社交 ${eff.social > 0 ? '+' + eff.social : eff.social}`);
+      return items.length > 0 ? items.join(' · ') : '無數值變化';
+    }
+
+    // 新增歷程日誌
+    function addLog(dayLabel, title, choiceText, effect, isRandom = false) {
+      gameState.logs.unshift({
+        dayLabel,
+        title,
+        choiceText,
+        effectStr: formatEffectTags(effect),
+        isRandom
+      });
+      renderLogs();
+    }
+
+    // 6. 遊戲流程控制
+
+    function initIntro() {
+      gameState.phase = 'intro';
+      gameState.player = { energy: 60, study: 20, mood: 50, money: 1000, social: 30 };
+      updateDashboardUI();
+      renderDayHeader();
+      renderSchedulePills();
+      renderLogs();
+      renderStage();
+    }
+
+    function startNewGame() {
+      gameState = {
+        phase: 'playing',
+        dayIndex: 0,
+        nodeIndex: 0,
+        skippedNodes: [],
+        player: {
+          energy: 60,
+          study: 20,
+          mood: 50,
+          money: 1000,
+          social: 30
+        },
+        foundMoneyUsed: false,
+        pendingRandomEvent: null,
+        endingResult: null,
+        logs: []
+      };
+      addLog('序章', '新的一週開始', '帶著 1,000 元生活費踏入資通系館！', {});
+      updateDashboardUI();
+      renderAll();
+    }
+
+    // 玩家在目前節點做出選擇 (isYes: true 選「要」/選項1, false 選「不要」/選項2)
+    function handleChoice(isYes) {
+      if (gameState.phase !== 'playing') return;
+
+      const currentDay = SCHEDULE[gameState.dayIndex];
+      const currentNode = currentDay.nodes[gameState.nodeIndex];
+
+      const effect = isYes ? currentNode.yes : currentNode.no;
+      const label = isYes ? currentNode.yesLabel : currentNode.noLabel;
+
+      // 1. 套用數值與限制範圍
+      applyEffect(effect);
+      addLog(currentDay.dayName, currentNode.name, label, effect, false);
+
+      // 2. 立即檢查是否觸發中途 Game Over
+      const go = checkGameOver();
+      if (go) {
+        triggerEnding(go);
+        return;
+      }
+
+      // 3. 檢查是否觸發賴床跳過下一節點
+      let skipNext = false;
+      if (!isYes && currentNode.skipNextOnNo) {
+        skipNext = true;
+      }
+
+      // 4. 檢查是否為時段結束（早 / 午 / 晚），若是則擲隨機事件 (15%)
+      // 注意：若因為賴床跳過下一節點，而下一節點本身是該時段最後一項（例如週三/週五賴床跳過早上的作業/證照題），則視為早上時段結束！
+      const nextNode = currentDay.nodes[gameState.nodeIndex + 1];
+      const isPeriodBoundary = currentNode.periodEnd || (skipNext && nextNode && nextNode.periodEnd);
+
+      // 先推進索引（包含若需跳過的節點）
+      advanceIndex(skipNext);
+
+      if (isPeriodBoundary) {
+        const randEv = rollRandomEvent();
+        if (randEv) {
+          gameState.pendingRandomEvent = randEv;
+          gameState.phase = 'random_event';
+          applyEffect(randEv.effect);
+          addLog(currentDay.dayName, `【突發】${randEv.name}`, randEv.desc, randEv.effect, true);
+          renderAll();
+          return;
+        }
+      }
+
+      // 5. 若無隨機事件，檢查是否已跑完五天全部行程
+      checkProgressionEnd();
+    }
+
+    // 確認隨機突發事件後繼續
+    function confirmRandomEvent() {
+      if (gameState.phase !== 'random_event') return;
+      gameState.pendingRandomEvent = null;
+
+      // 隨機事件套用後立即檢查是否觸發失敗
+      const go = checkGameOver();
+      if (go) {
+        triggerEnding(go);
+        return;
+      }
+
+      gameState.phase = 'playing';
+      checkProgressionEnd();
+    }
+
+    function advanceIndex(skipNext) {
+      const currentDay = SCHEDULE[gameState.dayIndex];
+      if (skipNext && gameState.nodeIndex + 1 < currentDay.nodes.length) {
+        const skipped = currentDay.nodes[gameState.nodeIndex + 1];
+        gameState.skippedNodes.push(skipped.id);
+        addLog(currentDay.dayName, skipped.name, '因賴床睡過頭，自動跳過此行程', {}, false);
+        gameState.nodeIndex += 2;
+      } else {
+        gameState.nodeIndex += 1;
+      }
+
+      // 若當日節點跑完，進入下一天
+      if (gameState.nodeIndex >= currentDay.nodes.length) {
+        gameState.dayIndex += 1;
+        gameState.nodeIndex = 0;
+      }
+    }
+
+    function checkProgressionEnd() {
+      if (gameState.dayIndex >= SCHEDULE.length) {
+        // 五天全部完成，進入週五結算
+        const finalEnding = judgeEnding();
+        triggerEnding(finalEnding);
+      } else {
+        renderAll();
+      }
+    }
+
+    function triggerEnding(endingObj) {
+      gameState.phase = 'ending';
+      gameState.endingResult = endingObj;
+      unlockEnding(endingObj.id);
+      addLog('結算', endingObj.code, endingObj.title, {});
+      renderAll();
+    }
+
+    // 7. UI 渲染函式
+
+    function renderAll() {
+      renderDayHeader();
+      renderSchedulePills();
+      renderStage();
+    }
+
+    function updateDashboardUI(deltaEffect = null) {
+      const p = gameState.player;
+
+      document.getElementById('val-energy').textContent = `${p.energy}/100`;
+      document.getElementById('bar-energy').style.width = `${p.energy}%`;
+
+      document.getElementById('val-study').textContent = `${p.study}/100`;
+      document.getElementById('bar-study').style.width = `${p.study}%`;
+
+      document.getElementById('val-mood').textContent = `${p.mood}/100`;
+      document.getElementById('bar-mood').style.width = `${p.mood}%`;
+
+      document.getElementById('val-money').textContent = `${p.money} 元`;
+      const moneyPct = Math.max(0, Math.min(100, (p.money / 1000) * 100));
+      document.getElementById('bar-money').style.width = `${moneyPct}%`;
+
+      document.getElementById('val-social').textContent = `${p.social}/100`;
+      document.getElementById('bar-social').style.width = `${p.social}%`;
+
+      // 危險低數值警示顏色
+      const energyBar = document.getElementById('bar-energy');
+      energyBar.className = `h-full transition-all duration-300 progress-fill ${p.energy <= 20 ? 'bg-red-600 animate-pulse' : 'bg-rose-500'}`;
+
+      const moodBar = document.getElementById('bar-mood');
+      moodBar.className = `h-full transition-all duration-300 progress-fill ${p.mood <= 20 ? 'bg-red-600 animate-pulse' : 'bg-amber-500'}`;
+
+      // 浮動加減提示動畫
+      if (deltaEffect) {
+        showFloatingDelta('delta-energy', deltaEffect.energy);
+        showFloatingDelta('delta-study', deltaEffect.study);
+        showFloatingDelta('delta-mood', deltaEffect.mood);
+        showFloatingDelta('delta-money', deltaEffect.money, '元');
+        showFloatingDelta('delta-social', deltaEffect.social);
+      }
+    }
+
+    function showFloatingDelta(containerId, val, unit = '') {
+      const el = document.getElementById(containerId);
+      if (!el || !val) return;
+      const isPos = val > 0;
+      const badge = document.createElement('span');
+      badge.className = `stat-delta-badge inline-block px-1.5 py-0.5 rounded text-[11px] font-mono font-extrabold shadow-xs ${
+        isPos ? 'bg-emerald-500 text-white' : 'bg-rose-600 text-white'
+      }`;
+      badge.textContent = `${isPos ? '+' : ''}${val}${unit}`;
+      el.innerHTML = '';
+      el.appendChild(badge);
+    }
+
+    function renderDayHeader() {
+      const headerCard = document.getElementById('day-header-card');
+      if (gameState.phase === 'intro') {
+        document.getElementById('badge-day').textContent = 'PROLOGUE · 開學週';
+        document.getElementById('badge-period').textContent = '準備出發';
+        document.getElementById('step-counter').textContent = '共 5 天行程';
+        document.getElementById('day-progress-bar').style.width = '0%';
+        document.getElementById('day-tip').textContent = '💡 提示：全選「要」總花費高達 1,280 元，超過初始 1,000 元，請妥善規劃預算與體力！';
+        return;
+      }
+
+      if (gameState.phase === 'ending') {
+        document.getElementById('badge-day').textContent = 'FINAL · 生存結算';
+        document.getElementById('badge-period').textContent = gameState.endingResult.code;
+        document.getElementById('step-counter').textContent = '挑戰結束';
+        document.getElementById('day-progress-bar').style.width = '100%';
+        document.getElementById('day-tip').textContent = `🏁 判定條件：${gameState.endingResult.condition}`;
+        return;
+      }
+
+      const dayObj = SCHEDULE[gameState.dayIndex];
+      const nodeObj = dayObj.nodes[gameState.nodeIndex] || dayObj.nodes[dayObj.nodes.length - 1];
+      const periodMap = { morning: '早上時段', afternoon: '下午時段', evening: '晚上時段' };
+
+      document.getElementById('badge-day').textContent = `DAY ${dayObj.day} · ${dayObj.dayName}`;
+      document.getElementById('badge-period').textContent = periodMap[nodeObj.period] || '';
+      document.getElementById('step-counter').textContent = `進度：${Math.min(gameState.nodeIndex + 1, dayObj.nodes.length)} / ${dayObj.nodes.length}`;
+
+      const pct = Math.round(((gameState.nodeIndex) / dayObj.nodes.length) * 100);
+      document.getElementById('day-progress-bar').style.width = `${pct}%`;
+      document.getElementById('day-tip').textContent = dayObj.tip;
+    }
+
+    function renderSchedulePills() {
+      const container = document.getElementById('today-schedule-pills');
+      if (gameState.phase === 'intro') {
+        container.innerHTML = SCHEDULE.map(d =>
+          `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium theme-subcard theme-text-muted">${d.dayName} (${d.nodes.length}節點)</span>`
+        ).join('');
+        return;
+      }
+
+      const dayIdx = Math.min(gameState.dayIndex, SCHEDULE.length - 1);
+      const dayObj = SCHEDULE[dayIdx];
+
+      container.innerHTML = dayObj.nodes.map((node, idx) => {
+        const isSkipped = gameState.skippedNodes.includes(node.id);
+        const isCurrent = (gameState.phase === 'playing' && idx === gameState.nodeIndex);
+        const isDone = (gameState.phase === 'ending' || idx < gameState.nodeIndex);
+
+        let cls = 'px-2 py-1 rounded-lg text-xs font-medium border transition ';
+        if (isSkipped) {
+          cls += 'bg-slate-100 border-slate-200 text-slate-400 line-through theme-subcard';
+        } else if (isCurrent) {
+          cls += 'bg-indigo-600 border-indigo-600 text-white font-bold shadow-xs theme-btn-primary';
+        } else if (isDone) {
+          cls += 'bg-emerald-50 border-emerald-200 text-emerald-700 theme-subcard theme-text-muted';
+        } else {
+          cls += 'bg-slate-50 border-slate-200 text-slate-500 theme-subcard theme-text-muted';
+        }
+
+        return `<span class="${cls}">${idx + 1}. ${node.name}</span>`;
+      }).join('');
+    }
+
+    function renderLogs() {
+      const list = document.getElementById('event-log-list');
+      document.getElementById('log-count').textContent = `${gameState.logs.length} 筆紀錄`;
+
+      if (gameState.logs.length === 0) {
+        list.innerHTML = `<p class="text-slate-400 text-center py-8 text-xs theme-text-muted">尚未開始行程，點擊「開始大學生活」展開挑戰！</p>`;
+        return;
+      }
+
+      list.innerHTML = gameState.logs.map(item => `
+        <div class="p-2.5 rounded-xl border ${item.isRandom ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50/80 border-slate-200/80'} theme-subcard">
+          <div class="flex items-center justify-between gap-1 mb-0.5">
+            <span class="font-bold text-slate-700 text-xs theme-text-main">[${item.dayLabel}] ${item.title}</span>
+            <span class="text-[11px] font-mono font-semibold text-indigo-600 theme-text-muted">${item.effectStr}</span>
+          </div>
+          <p class="text-xs text-slate-500 leading-snug theme-text-muted">${item.choiceText}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderStage() {
+      const stage = document.getElementById('stage-container');
+
+      // 畫面 1：開場歡迎畫面
+      if (gameState.phase === 'intro') {
+        stage.innerHTML = `
+          <div class="animate-slide-in flex flex-col justify-between h-full space-y-5">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-3 theme-subcard theme-text-main">
+                🎓 資通系（ITC）真實課表模擬器
+              </div>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-800 mb-2 theme-text-main">
+                歡迎來到《體驗大學「牲」活：ITC 5天生存戰》
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4 theme-text-muted">
+                你是一名資通系學生，剛領到這週的 <strong>1,000 元生活費</strong>。從週一早八英文到週五夜衝出去玩，你必須在<strong>體力、學業準備度、心情、金錢、社交</strong>五項數值間做出取捨。
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-rose-50/80 border border-rose-200/80 theme-subcard">
+                  <div class="font-bold text-rose-700 mb-1 theme-text-main">⚠️ 隨時歸零即失敗</div>
+                  <p class="text-slate-600 theme-text-muted">體力&le;0 爆肝、心情&le;0 崩潰、金錢&lt;0 破產，任一觸發立刻 Game Over！</p>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 theme-subcard">
+                  <div class="font-bold text-amber-700 mb-1 theme-text-main">🎲 突發隨機事件</div>
+                  <p class="text-slate-600 theme-text-muted">每天早、午、晚時段結束有 15% 機率遇到神人、撞見老師或撿到錢。</p>
+                </div>
+                <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200/80 theme-subcard">
+                  <div class="font-bold text-indigo-700 mb-1 theme-text-main">🏆 8 種多重結局</div>
+                  <p class="text-slate-600 theme-text-muted">撐過週五後依數值結算，包含隱藏結局「S+ 時間管理大師」與「A+ 社交風雲人物」！</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center gap-3">
+              <button onclick="startNewGame()" class="w-full sm:w-auto flex-1 py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-md hover:shadow-lg transition cursor-pointer theme-btn-primary">
+                ▶ 開始週一早八挑戰
+              </button>
+              <button onclick="openModal('modal-rules')" class="w-full sm:w-auto py-3.5 px-5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition cursor-pointer theme-btn-secondary">
+                查看完整數值表
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 畫面 2：隨機突發事件卡
+      if (gameState.phase === 'random_event' && gameState.pendingRandomEvent) {
+        const ev = gameState.pendingRandomEvent;
+        stage.innerHTML = `
+          <div class="animate-slide-in flex flex-col justify-between h-full space-y-5">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-3 theme-subcard theme-text-main">
+                ⚡ 時段結束 · 突發隨機事件！
+              </div>
+              <div class="flex items-center gap-3 mb-3">
+                <span class="text-4xl">${ev.icon}</span>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-800 theme-text-main">
+                  ${ev.name}
+                </h2>
+              </div>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed bg-amber-50/70 border border-amber-200 p-4 rounded-xl mb-4 theme-subcard theme-text-main">
+                ${ev.desc}
+              </p>
+              <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs sm:text-sm font-mono font-bold text-indigo-700 theme-subcard theme-text-main">
+                數值變動：${formatEffectTags(ev.effect)}
+              </div>
+            </div>
+
+            <button onclick="confirmRandomEvent()" class="w-full py-3.5 px-6 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer theme-btn-primary">
+              確認並繼續行程 →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // 畫面 3：結局結算畫面
+      if (gameState.phase === 'ending' && gameState.endingResult) {
+        const end = gameState.endingResult;
+        const p = gameState.player;
+        const isFail = end.rank === 'FAIL';
+
+        stage.innerHTML = `
+          <div class="animate-slide-in flex flex-col justify-between h-full space-y-5">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${
+                  isFail ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'
+                } theme-subcard theme-text-main">
+                  ${end.code} · 已收錄至圖鑑
+                </span>
+                <span class="text-xs font-mono text-slate-500 theme-text-muted">條件：${end.condition}</span>
+              </div>
+
+              <div class="flex items-center gap-3 mb-3">
+                <span class="text-4xl sm:text-5xl">${end.icon}</span>
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400 theme-text-muted">RANK ${end.rank}</div>
+                  <h2 class="text-xl sm:text-2xl font-black text-slate-800 theme-text-main">${end.title}</h2>
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed p-4 rounded-xl bg-slate-50 border border-slate-200 mb-4 theme-subcard theme-text-main">
+                ${end.desc}
+              </p>
+
+              <!-- 最終五項數值總覽 -->
+              <div class="grid grid-cols-5 gap-1.5 sm:gap-2 text-center">
+                <div class="p-2 rounded-xl bg-slate-100 theme-subcard">
+                  <div class="text-[11px] text-slate-500 theme-text-muted">⚡ 體力</div>
+                  <div class="font-mono font-extrabold text-sm sm:text-base ${p.energy <= 0 ? 'text-rose-600' : ''}">${p.energy}</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-100 theme-subcard">
+                  <div class="text-[11px] text-slate-500 theme-text-muted">📚 準備</div>
+                  <div class="font-mono font-extrabold text-sm sm:text-base">${p.study}</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-100 theme-subcard">
+                  <div class="text-[11px] text-slate-500 theme-text-muted">😊 心情</div>
+                  <div class="font-mono font-extrabold text-sm sm:text-base ${p.mood <= 0 ? 'text-rose-600' : ''}">${p.mood}</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-100 theme-subcard">
+                  <div class="text-[11px] text-slate-500 theme-text-muted">💰 金錢</div>
+                  <div class="font-mono font-extrabold text-sm sm:text-base ${p.money < 0 ? 'text-rose-600' : ''}">${p.money}</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-100 theme-subcard">
+                  <div class="text-[11px] text-slate-500 theme-text-muted">🤝 社交</div>
+                  <div class="font-mono font-extrabold text-sm sm:text-base">${p.social}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+              <button onclick="startNewGame()" class="flex-1 py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition cursor-pointer theme-btn-primary">
+                🔄 再挑戰一週
+              </button>
+              <button onclick="openModal('modal-endings')" class="py-3 px-5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition cursor-pointer theme-btn-secondary">
+                🏆 查看結局圖鑑 (${unlockedEndings.length}/8)
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 畫面 4：正常每日行程決策
+      const currentDay = SCHEDULE[gameState.dayIndex];
+      const currentNode = currentDay.nodes[gameState.nodeIndex];
+
+      // 固定事件（如週二「提早下課！」）
+      if (currentNode.type === 'fixed') {
+        stage.innerHTML = `
+          <div class="animate-slide-in flex flex-col justify-between h-full space-y-5">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-3 theme-subcard theme-text-main">
+                ✨ 固定特殊事件
+              </span>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-800 mb-2 theme-text-main">
+                ${currentNode.prompt}
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4 theme-text-muted">
+                ${currentNode.desc}
+              </p>
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-mono font-bold text-emerald-800 theme-subcard theme-text-main">
+                事件效果：${formatEffectTags(currentNode.yes)}
+              </div>
+            </div>
+
+            <button onclick="handleChoice(true)" class="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer theme-btn-primary">
+              ${currentNode.yesLabel}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // 一般二選一決策節點
+      stage.innerHTML = `
+        <div class="animate-slide-in flex flex-col justify-between h-full space-y-5">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-bold theme-subcard theme-text-muted">
+                行程節點 #${gameState.nodeIndex + 1} · ${currentNode.name}
+              </span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-800 mb-2 leading-snug theme-text-main">
+              ${currentNode.prompt}
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed theme-text-muted">
+              ${currentNode.desc}
+            </p>
+          </div>
+
+          <!-- 選項按鈕區 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <!-- 選項 A：要 / 選項1 -->
+            <button onclick="handleChoice(true)"
+              class="group text-left p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 hover:bg-indigo-600 hover:border-indigo-600 transition-all cursor-pointer flex flex-col justify-between theme-btn-primary">
+              <div>
+                <div class="font-extrabold text-sm sm:text-base text-indigo-900 group-hover:text-white mb-1 theme-text-main">
+                  ${currentNode.yesLabel}
+                </div>
+                <p class="text-xs text-slate-600 group-hover:text-indigo-100 mb-3 theme-text-muted">
+                  ${currentNode.yesDesc}
+                </p>
+              </div>
+              <div class="text-xs font-mono font-bold px-2.5 py-1.5 rounded-lg bg-white/90 text-indigo-700 group-hover:bg-indigo-700 group-hover:text-white transition theme-subcard">
+                ${formatEffectTags(currentNode.yes)}
+              </div>
+            </button>
+
+            <!-- 選項 B：不要 / 選項2 -->
+            <button onclick="handleChoice(false)"
+              class="group text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/60 hover:bg-slate-800 hover:border-slate-800 transition-all cursor-pointer flex flex-col justify-between theme-btn-secondary">
+              <div>
+                <div class="font-extrabold text-sm sm:text-base text-slate-800 group-hover:text-white mb-1 theme-text-main">
+                  ${currentNode.noLabel}
+                </div>
+                <p class="text-xs text-slate-600 group-hover:text-slate-300 mb-3 theme-text-muted">
+                  ${currentNode.noDesc}
+                </p>
+              </div>
+              <div class="text-xs font-mono font-bold px-2.5 py-1.5 rounded-lg bg-white text-slate-700 group-hover:bg-slate-700 group-hover:text-slate-100 border border-slate-200/80 group-hover:border-slate-600 transition theme-subcard">
+                ${formatEffectTags(currentNode.no)}
+              </div>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 8. 介面模式與彈窗輔助功能
+
+    function toggleTerminalMode() {
+      settings.terminalMode = !settings.terminalMode;
+      document.body.classList.toggle('terminal-mode', settings.terminalMode);
+      const label = document.getElementById('theme-toggle-label');
+      label.textContent = settings.terminalMode ? '現代模擬介面' : 'C++ 終端機風';
+    }
+
+    function toggleTestMode() {
+      settings.disableRandomEvents = !settings.disableRandomEvents;
+      const dot = document.getElementById('test-mode-dot');
+      const label = document.getElementById('test-mode-label');
+      if (settings.disableRandomEvents) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        label.textContent = '隨機事件: 關(測試)';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = '隨機事件: 開';
+      }
+    }
+
+    function openModal(id) {
+      if (id === 'modal-endings') {
+        renderEndingsGallery();
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function restartConfirm() {
+      if (gameState.phase === 'intro') {
+        startNewGame();
+      } else {
+        openModal('modal-confirm-restart');
+      }
+    }
+
+    function renderEndingsGallery() {
+      const grid = document.getElementById('endings-gallery-grid');
+      const order = ['S_PLUS', 'S', 'A_PLUS', 'A', 'B', 'GO1', 'GO2', 'GO3'];
+
+      grid.innerHTML = order.map(key => {
+        const item = ENDINGS_DATA[key];
+        const unlocked = unlockedEndings.includes(key);
+
+        if (!unlocked) {
+          return `
+            <div class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 flex items-center gap-3 opacity-75 theme-subcard">
+              <div class="w-10 h-10 rounded-xl bg-slate-200 flex items-center justify-center text-lg font-bold text-slate-400">?</div>
+              <div>
+                <div class="text-xs font-bold text-slate-400">${item.code} · 未解鎖</div>
+                <div class="text-sm font-extrabold text-slate-500">？？？？？？</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">條件：${item.condition}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 flex items-start gap-3 theme-subcard">
+            <div class="w-10 h-10 rounded-xl bg-white border border-indigo-100 flex items-center justify-center text-2xl shrink-0 shadow-2xs">
+              ${item.icon}
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-600 text-white theme-btn-primary">${item.code}</span>
+              </div>
+              <div class="text-sm font-black text-slate-800 mt-1 theme-text-main">${item.title}</div>
+              <p class="text-xs text-slate-600 mt-1 leading-snug theme-text-muted">${item.desc}</p>
+              <div class="text-[11px] font-mono text-indigo-600 mt-1.5 theme-text-muted">條件：${item.condition}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 啟動初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUnlockedEndings();
+      initIntro();
+    });
+  </script>
+</body>
+</html>
